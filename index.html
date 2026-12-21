@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>تست دسته PS4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+/* Layout: one narrow column. Status, buttons grid, two sticks, then light and rumble controls. */
+:root {
+  --bg: #0d121f;
+  --panel: #151c2d;
+  --line: #27314a;
+  --fg: #e8ecf6;
+  --muted: #8f9bb7;
+  --accent: #5aa9ff;
+  --accent-soft: rgba(90, 169, 255, 0.30);
+  --good: #3ddc84;
+  --warn: #ffb454;
+  --light: #0066ff;
+  --font: "Vazirmatn", Tahoma, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+main {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  padding-block: 2rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+h1 { margin: 0; font-size: clamp(1.7rem, 6vw, 2.3rem); font-weight: 800; text-wrap: balance; }
+h2 { margin: 0 0 .25rem; font-size: 1.1rem; font-weight: 800; }
+p { margin: 0; }
+.lead { color: var(--muted); margin-top: .35rem; }
+.hint { color: var(--muted); font-size: .92rem; }
+ol { margin: .5rem 0 0; padding-inline-start: 1.4rem; list-style-type: persian; color: var(--muted); }
+ol li::marker { color: var(--accent); font-weight: 600; }
+
+.status {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line); border-radius: .75rem; background: var(--panel);
+}
+.status .dot { flex: none; width: .8rem; height: .8rem; border-radius: 50%; background: var(--muted); }
+.status.ok .dot { background: var(--good); box-shadow: 0 0 0 .3rem rgba(61, 220, 132, .18); }
+.status .name { min-width: 0; overflow-wrap: anywhere; }
+.status small { display: block; direction: ltr; text-align: right; color: var(--muted); font-size: .75rem; line-height: 1.4; }
+.warn { color: var(--warn); font-size: .9rem; }
+
+.buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem; }
+@media (min-width: 40rem) { .buttons { grid-template-columns: repeat(6, 1fr); } }
+.tile {
+  direction: ltr;
+  display: grid; place-content: center; text-align: center;
+  min-height: 3.8rem; padding: .3rem;
+  border: 1px solid var(--line); border-radius: .6rem;
+  background: linear-gradient(to top, var(--accent-soft) calc(var(--v, 0) * 100%), transparent 0), var(--panel);
+  font-weight: 600; font-size: 1rem; line-height: 1.3;
+}
+.tile.on { border-color: var(--accent); }
+.tile small { color: var(--muted); font-weight: 400; font-size: .72rem; min-height: 1em; }
+
+.sticks { direction: ltr; display: flex; justify-content: center; flex-wrap: wrap; gap: 2rem 3rem; margin-top: .75rem; }
+.stick-box { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.stick {
+  position: relative; width: min(9rem, 36vw); aspect-ratio: 1; max-width: 100%;
+  border: 1px solid var(--line); border-radius: 50%;
+  background:
+    linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat,
+    var(--panel);
+}
+.stick .dot { position: absolute; left: 50%; top: 50%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: var(--accent); transform: translate(-50%, -50%); }
+.stick-box .cap { direction: rtl; font-weight: 600; }
+.stick-box output { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+
+.light-bar {
+  height: 1.1rem; margin-top: .9rem; border-radius: 999px;
+  background: var(--light);
+  box-shadow: 0 0 1.6rem var(--light);
+  border: 1px solid rgba(255, 255, 255, .18);
+}
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .9rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: .5rem; }
+.btn {
+  font: inherit; font-weight: 600; color: var(--fg);
+  padding: .55rem 1rem; border-radius: .6rem; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel);
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #07131f; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.swatch { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .8rem; font-weight: 400; font-size: .9rem; }
+.swatch i { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); }
+.picker { display: inline-flex; align-items: center; gap: .6rem; }
+input[type="color"] { width: 3rem; height: 2.4rem; padding: 0; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); cursor: pointer; }
+input[type="color"]:disabled { opacity: .45; cursor: not-allowed; }
+.hex { direction: ltr; unicode-bidi: isolate; color: var(--muted); font-variant-numeric: tabular-nums; }
+#hidMsg { min-height: 1.5em; margin-top: .6rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>تست دسته PS4</h1>
+    <p class="lead">دسته رو وصل کن، دکمه‌ها رو بزن و ببین کدوم‌ها روشن می‌شن. نور دسته رو هم می‌تونی عوض کنی.</p>
+    <ol>
+      <li>دسته رو با کابل USB به کامپیوتر وصل کن.</li>
+      <li>یکی از دکمه‌های دسته رو بزن تا اینجا دیده بشه.</li>
+      <li>برای عوض کردن نور، پایین صفحه «وصل کردن برای نور» رو بزن و دسته رو انتخاب کن.</li>
+    </ol>
+  </header>
+
+  <div id="status" class="status" role="status">
+    <span class="dot"></span>
+    <div class="name"><span id="statusText">دسته‌ای پیدا نشد. یکی از دکمه‌ها رو بزن.</span><small id="padId"></small></div>
+  </div>
+
+  <section>
+    <h2>دکمه‌ها</h2>
+    <p class="hint">وقتی دکمه‌ای رو می‌زنی، کادرش پر می‌شه. L2 و R2 به اندازه فشار تو پر می‌شن.</p>
+    <div id="buttons" class="buttons"></div>
+    <p id="mapWarn" class="warn" hidden>اسم دکمه‌ها ممکنه جابه‌جا باشه. با Chrome امتحان کن.</p>
+  </section>
+
+  <section>
+    <h2>استیک‌ها</h2>
+    <p class="hint">استیک‌ها رو بچرخون. نقطه باید دقیق وسط برگرده و عدد‌ها نزدیک صفر بمونن.</p>
+    <div class="sticks">
+      <div class="stick-box">
+        <div class="stick"><div class="dot" id="dotL"></div></div>
+        <span class="cap">استیک چپ</span>
+        <output id="outL">x 0.00 &nbsp; y 0.00</output>
+      </div>
+      <div class="stick-box">
+        <div class="stick"><div class="dot" id="dotR"></div></div>
+        <span class="cap">استیک راست</span>
+        <output id="outR">x 0.00 &nbsp; y 0.00</output>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>نور و لرزش</h2>
+    <p class="hint">نور فقط با کابل USB عوض می‌شه و به Chrome یا Edge روی کامپیوتر نیاز داره.</p>
+
+    <div class="light-bar" id="lightBar"></div>
+
+    <div class="row">
+      <button class="btn primary" id="connect" type="button">وصل کردن برای نور</button>
+      <span class="hint" id="hidState">وصل نیست</span>
+    </div>
+
+    <div class="row">
+      <label class="picker" for="color">
+        <input type="color" id="color" value="#0066ff" disabled>
+        <span>رنگ دلخواه</span>
+        <span class="hex" id="hex">#0066ff</span>
+      </label>
+    </div>
+    <div class="row">
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="vibe" type="button" disabled>تست لرزش</button>
+    </div>
+    <p id="hidMsg" class="warn" role="status"></p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- Button test (Gamepad API) ---------- */
+  const NAMES = ['✕','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3','↑','↓','←','→','PS','تاچ‌پد'];
+  const grid = $('#buttons');
+  const tiles = NAMES.map((name, i) => {
+    const el = document.createElement('div');
+    el.className = 'tile';
+    const label = document.createElement('span');
+    label.textContent = name;
+    const sub = document.createElement('small');
+    el.append(label, sub);
+    grid.append(el);
+    return { el, sub, analog: i === 6 || i === 7 };
+  });
+
+  const sticks = [
+    { dot: $('#dotL'), out: $('#outL'), ax: 0 },
+    { dot: $('#dotR'), out: $('#outR'), ax: 2 }
+  ];
+
+  function currentPad() {
+    const list = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const g of list) if (g && g.connected) return g;
+    return null;
+  }
+
+  function showPad(g) {
+    $('#status').classList.toggle('ok', !!g);
+    if (!navigator.getGamepads) {
+      $('#statusText').textContent = 'این مرورگر دسته رو پشتیبانی نمی‌کنه. Chrome یا Edge رو امتحان کن.';
+      return;
+    }
+    $('#statusText').textContent = g ? 'دسته وصله' : 'دسته‌ای پیدا نشد. یکی از دکمه‌ها رو بزن.';
+    $('#padId').textContent = g ? g.id : '';
+    $('#mapWarn').hidden = !(g && g.mapping !== 'standard');
+  }
+
+  let lastId = '__none__';
+  function frame() {
+    const g = currentPad();
+    const id = g ? g.id : null;
+    if (id !== lastId) { lastId = id; showPad(g); }
+
+    tiles.forEach((t, i) => {
+      const b = g && g.buttons[i];
+      const v = b ? b.value : 0;
+      t.el.style.setProperty('--v', v);
+      t.el.classList.toggle('on', !!(b && b.pressed));
+      if (t.analog) t.sub.textContent = v > 0.01 ? Math.round(v * 100) + '%' : '';
+    });
+
+    sticks.forEach((s) => {
+      const x = g ? (g.axes[s.ax] || 0) : 0;
+      const y = g ? (g.axes[s.ax + 1] || 0) : 0;
+      s.dot.style.left = (50 + x * 38) + '%';
+      s.dot.style.top = (50 + y * 38) + '%';
+      s.out.innerHTML = 'x ' + x.toFixed(2) + ' &nbsp; y ' + y.toFixed(2);
+    });
+
+    $('#vibe').disabled = !(g || hid);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Light color and rumble (WebHID, USB only) ---------- */
+  const FILTERS = [
+    { vendorId: 0x054c, productId: 0x05c4 },  // DualShock 4 (first model)
+    { vendorId: 0x054c, productId: 0x09cc }   // DualShock 4 (second model)
+  ];
+  let hid = null;
+  let rgb = [0, 102, 255];
+  let rumble = [0, 0];       // [small motor, big motor]
+  let sending = false, pending = false;
+
+  const colorInput = $('#color');
+  const hasHID = 'hid' in navigator;
+
+  function say(text) { $('#hidMsg').textContent = text || ''; }
+
+  function refreshHid() {
+    const on = !!hid;
+    colorInput.disabled = !on;
+    document.querySelectorAll('.swatch').forEach((b) => { b.disabled = !on; });
+    $('#hidState').textContent = on ? 'برای نور وصله' : 'وصل نیست';
+    $('#connect').textContent = on ? 'دوباره وصل کن' : 'وصل کردن برای نور';
+  }
+
+  function buildReport() {
+    const d = new Uint8Array(31);
+    d[0] = 0xff;            // use rumble, light and flash settings
+    d[1] = 0x04;
+    d[3] = rumble[0];       // small motor
+    d[4] = rumble[1];       // big motor
+    d[5] = rgb[0]; d[6] = rgb[1]; d[7] = rgb[2];
+    return d;
+  }
+
+  async function push() {
+    if (!hid) return;
+    if (sending) { pending = true; return; }
+    sending = true;
+    try {
+      await hid.sendReport(0x05, buildReport());
+    } catch (e) {
+      say('نور عوض نشد. دسته رو دوباره وصل کن و دوباره امتحان کن.');
+    }
+    sending = false;
+    if (pending) { pending = false; push(); }
+  }
+
+  function setColor(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    colorInput.value = hex;
+    $('#hex').textContent = hex;
+    document.documentElement.style.setProperty('--light', hex === '#000000' ? '#1b2335' : hex);
+    push();
+  }
+
+  async function openDevice(d) {
+    if (!d.opened) await d.open();
+    hid = d;
+    say('');
+    refreshHid();
+    push();
+  }
+
+  if (hasHID) {
+    $('#connect').addEventListener('click', async () => {
+      say('');
+      try {
+        const list = await navigator.hid.requestDevice({ filters: FILTERS });
+        if (!list.length) return;
+        await openDevice(list[0]);
+      } catch (e) {
+        say('وصل نشد. اگه برنامه‌ای مثل Steam یا DS4Windows بازه، ببندش و دوباره امتحان کن.');
+      }
+    });
+    navigator.hid.addEventListener('disconnect', (e) => {
+      if (e.device === hid) { hid = null; refreshHid(); }
+    });
+    navigator.hid.getDevices().then((list) => {
+      const d = list.find((x) => x.vendorId === 0x054c && FILTERS.some((f) => f.productId === x.productId));
+      if (d) openDevice(d).catch(() => {});
+    }).catch(() => {});
+  } else {
+    $('#connect').disabled = true;
+    say('این مرورگر تغییر نور رو پشتیبانی نمی‌کنه. Chrome یا Edge روی کامپیوتر رو باز کن.');
+  }
+
+  colorInput.addEventListener('input', () => setColor(colorInput.value));
+
+  [['قرمز', '#ff0000'], ['نارنجی', '#ff6a00'], ['زرد', '#ffe000'], ['سبز', '#00ff40'],
+   ['آبی', '#0066ff'], ['بنفش', '#9b30ff'], ['سفید', '#ffffff'], ['خاموش', '#000000']]
+  .forEach(([name, hex]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn swatch';
+    b.disabled = true;
+    const dot = document.createElement('i');
+    dot.style.background = hex;
+    b.append(dot, name);
+    b.addEventListener('click', () => setColor(hex));
+    $('#swatches').append(b);
+  });
+
+  $('#vibe').addEventListener('click', async () => {
+    const g = currentPad();
+    if (g && g.vibrationActuator) {
+      try {
+        await g.vibrationActuator.playEffect('dual-rumble', { duration: 600, strongMagnitude: 1, weakMagnitude: 1 });
+        return;
+      } catch (e) { /* try USB instead */ }
+    }
+    if (hid) {
+      rumble = [255, 255];
+      await push();
+      setTimeout(() => { rumble = [0, 0]; push(); }, 600);
+    }
+  });
+
+  refreshHid();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
